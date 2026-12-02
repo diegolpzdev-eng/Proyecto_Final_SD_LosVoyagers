@@ -1,0 +1,31 @@
+# docker compose up -d --build --scale nodo=2
+# para mandar trabajos: docker compose run --rm cliente python cliente.py enviar lineal
+services:
+  coordinador:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: sd-coordinador
+    volumes:
+      - ./datos:/datos:ro
+    ports:
+      - "50051:50051"
+
+  nodo:
+    build:
+      context: .
+      dockerfile: Dockerfile.nodo
+    image: sd-nodo
+    environment:
+      - COORDINADOR=coordinador:50051
+    volumes:
+      - ./datos:/datos:ro
+    depends_on:
+      - coordinador
+
+  cliente:
+    image: sd-coordinador
+    profiles: ["cli"]
+    command: ["python", "cliente.py", "estado"]
+    environment:
+      - COORDINADOR=coordinador:50051
