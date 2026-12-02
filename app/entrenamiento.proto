@@ -1,0 +1,76 @@
+syntax = "proto3";
+
+// servicio del coordinador, lo usan el cliente y los nodos
+// la config y las metricas van como texto json
+
+service Coordinador {
+  // cliente
+  rpc EnviarTrabajo (PeticionTrabajo) returns (RespuestaEnvio);
+  rpc ConsultarEstado (Consulta) returns (ListaEstados);
+
+  // nodos
+  rpc Registrar (InfoNodo) returns (Ack);
+  rpc Heartbeat (Latido) returns (Ack);
+  rpc PedirTrabajo (SolicitudTrabajo) returns (Asignacion);
+  rpc ReportarResultado (ResultadoNodo) returns (Ack);
+}
+
+message Ack {
+  bool ok = 1;
+  string mensaje = 2;
+}
+
+message PeticionTrabajo {
+  string modelo = 1;        // lineal, mlp o cnn
+  string config_json = 2;
+  int32 semilla = 3;
+}
+
+message RespuestaEnvio {
+  string job_id = 1;
+  string estado = 2;
+}
+
+message Consulta {
+  repeated string job_ids = 1;
+}
+
+message EstadoTrabajo {
+  string job_id = 1;
+  string modelo = 2;
+  string estado = 3;        // pendiente, corriendo, terminado, fallido
+  string nodo = 4;
+  string metricas_json = 5;
+}
+
+message ListaEstados {
+  repeated EstadoTrabajo trabajos = 1;
+}
+
+message InfoNodo {
+  string nodo_id = 1;
+}
+
+message Latido {
+  string nodo_id = 1;
+}
+
+message SolicitudTrabajo {
+  string nodo_id = 1;
+}
+
+message Asignacion {
+  bool hay = 1;
+  string job_id = 2;
+  string modelo = 3;
+  string config_json = 4;
+  int32 semilla = 5;
+}
+
+message ResultadoNodo {
+  string job_id = 1;
+  string nodo_id = 2;
+  bool ok = 3;
+  string metricas_json = 4;
+  string error = 5;
+}
